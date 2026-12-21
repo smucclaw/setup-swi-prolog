@@ -10,17 +10,27 @@ cd /tmp
 sudo apt-get install software-properties-common
 
 if [ "$branch" == "stable" ] ; then
-	sudo apt-add-repository -y ppa:swi-prolog/stable
+	sudo apt-add-repository -y -n ppa:swi-prolog/stable
+	for f in /etc/apt/sources.list.d/swi-prolog-*.sources; do
+    if ! grep -q '^Architectures:' "$f"; then
+      sudo sed -i '/^Components:/a Architectures: amd64' "$f"
+    fi
+  done
 	sudo apt-get update
 elif [ "$branch" == "devel" ] ; then
-	sudo apt-add-repository -y ppa:swi-prolog/devel
+	sudo apt-add-repository -y -n ppa:swi-prolog/devel
+	for f in /etc/apt/sources.list.d/swi-prolog-*.sources; do
+    if ! grep -q '^Architectures:' "$f"; then
+      sudo sed -i '/^Components:/a Architectures: amd64' "$f"
+    fi
+  done
 	sudo apt-get update
 else
 	exit 1
 fi
 
 if [ "$version" == "latest" ] ; then
-	sudo apt-get install -y swi-prolog
+	sudo apt-get install -y swi-prolog-nox swi-prolog-java
 else
-	sudo apt-get install -y swi-prolog="$version"
+	sudo apt-get install -y swi-prolog-nox="$version" swi-prolog-java="$version"
 fi
